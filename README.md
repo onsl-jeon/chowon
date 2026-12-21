@@ -1,0 +1,20 @@
+# 초원에 흐르는 말씀의 생수
+
+초원교회 청년부 성경통독 사이트입니다. 정적 파일(GitHub Pages)과 Firebase 무료 요금제(실시간 데이터베이스, 로그인)로 돌아갑니다.
+
+## 파일
+- `index.html`, `app.js`: 화면
+- `store.js`: 저장소 연결. `config.js`가 비어 있으면 이 브라우저 안에서만 저장되는 시험판으로 열립니다.
+- `config.js`: Firebase 웹 앱 설정 (공개해도 되는 값)
+- `database.rules.json`: Firebase 실시간 데이터베이스 보안 규칙. 콘솔의 규칙 탭에 붙여 넣습니다.
+- `plan.js`: 통독표. 지금은 1,189장을 365일에 고르게 나눈 임시 표입니다.
+- `bible/`: 성경전서 개역한글판 (대한성서공회, 저작재산권 보호기간 만료)
+- `world.js`: 초원메타버스 (three.js)
+- `fb.js`: Firebase SDK 13.5.1을 묶은 파일
+
+## 처음 설정
+1. Firebase 콘솔에서 프로젝트를 만들고 Authentication의 익명, Google 로그인을 켭니다.
+2. Realtime Database를 잠금 모드로 만들고 `database.rules.json`을 규칙 탭에 붙여 넣어 게시합니다.
+3. 웹 앱을 추가해 받은 설정을 `config.js`에 넣습니다.
+4. Authentication > 설정 > 승인된 도메인에 GitHub Pages 주소를 추가합니다.
+5. 사이트를 열고 강도사님 Google 계정으로 가장 먼저 로그인합니다. 처음 로그인한 Google 계정이 관리자가 되고, 그 뒤로는 다른 계정이 관리자가 될 수 없습니다.

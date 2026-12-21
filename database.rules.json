@@ -1,0 +1,333 @@
+{
+ "rules": {
+  ".read": false,
+  ".write": false,
+  "admin": {
+   ".read": "auth != null",
+   "$uid": {
+    ".write": "auth != null && ((auth.uid === $uid && auth.token.firebase.sign_in_provider === 'google.com' && !root.child('admin').exists()) || (auth != null && root.child('admin/'+auth.uid).val() === true))",
+    ".validate": "newData.val() === true"
+   }
+  },
+  "cfg": {
+   ".read": "true",
+   ".write": "(auth != null && root.child('admin/'+auth.uid).val() === true)",
+   "start": {
+    ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/)"
+   },
+   "code": {
+    ".validate": "newData.isBoolean()"
+   },
+   "$o": {
+    ".validate": false
+   }
+  },
+  "code": {
+   ".read": "(auth != null && root.child('admin/'+auth.uid).val() === true)",
+   ".write": "(auth != null && root.child('admin/'+auth.uid).val() === true)",
+   ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 30"
+  },
+  "users": {
+   ".read": "(auth != null && root.child('admin/'+auth.uid).val() === true)",
+   "$uid": {
+    ".read": "auth != null && auth.uid === $uid",
+    ".write": "auth != null && (auth.uid === $uid || (auth != null && root.child('admin/'+auth.uid).val() === true))",
+    ".validate": "newData.hasChildren(['n','j']) && ((auth != null && root.child('admin/'+auth.uid).val() === true) || !root.child('code').exists() || newData.child('c').val() === root.child('code').val())",
+    "n": {
+     ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12 && ((auth != null && root.child('admin/'+auth.uid).val() === true) || (!newData.val().contains('강도사') && !newData.val().contains('목사')))"
+    },
+    "j": {
+     ".validate": "newData.isString() && newData.val().matches(/^[0-9]$/) && (newData.val() !== '0' || (auth != null && root.child('admin/'+auth.uid).val() === true))"
+    },
+    "c": {
+     ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 30"
+    },
+    "at": {
+     ".validate": "newData.isNumber()"
+    },
+    "$o": {
+     ".validate": false
+    }
+   }
+  },
+  "lead": {
+   ".read": "auth != null",
+   "$uid": {
+    ".write": "(auth != null && root.child('admin/'+auth.uid).val() === true)",
+    ".validate": "newData.val() === true"
+   }
+  },
+  "dy": {
+   ".read": "(auth != null && root.child('users/'+auth.uid+'/n').exists())",
+   "$d": {
+    ".write": "(auth != null && root.child('admin/'+auth.uid).val() === true) && $d.matches(/^d[0-9][0-9][0-9]$/)",
+    "b": {
+     ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 500000"
+    },
+    "v": {
+     ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 200"
+    },
+    "r": {
+     ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 40"
+    },
+    "$o": {
+     ".validate": false
+    }
+   }
+  },
+  "done": {
+   ".read": "(auth != null && root.child('users/'+auth.uid+'/n').exists())",
+   "$d": {
+    "$uid": {
+     ".write": "auth != null && auth.uid === $uid && (auth != null && root.child('users/'+auth.uid+'/n').exists()) && $d.matches(/^d[0-9][0-9][0-9]$/)",
+     ".validate": "newData.val() === root.child('users/'+auth.uid+'/j').val()"
+    }
+   }
+  },
+  "feel": {
+   ".read": "(auth != null && root.child('users/'+auth.uid+'/n').exists())",
+   "$d": {
+    "$uid": {
+     ".write": "auth != null && auth.uid === $uid && (auth != null && root.child('users/'+auth.uid+'/n').exists()) && $d.matches(/^d[0-9][0-9][0-9]$/)",
+     ".validate": "newData.child('j').val() === root.child('users/'+auth.uid+'/j').val()",
+     "j": {
+      ".validate": "newData.isString()"
+     },
+     "f": {
+      "$i": {
+       ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5 && $i.matches(/^[1-5]?[0-9]$/)"
+      }
+     },
+     "$o": {
+      ".validate": false
+     }
+    }
+   }
+  },
+  "b": {
+   "$s": {
+    ".read": "(auth != null && root.child('users/'+auth.uid+'/n').exists()) && ($s === 'pub' || (auth != null && root.child('admin/'+auth.uid).val() === true) || $s === root.child('users/'+auth.uid+'/j').val())",
+    "posts": {
+     ".indexOn": [
+      "d",
+      "jo"
+     ],
+     "$id": {
+      ".write": "auth != null && ((!data.exists() && (auth != null && root.child('users/'+auth.uid+'/n').exists()) && ($s === 'pub' || (auth != null && root.child('admin/'+auth.uid).val() === true) || $s === root.child('users/'+auth.uid+'/j').val()) && ((auth != null && root.child('admin/'+auth.uid).val() === true) || newData.child('jo').val() === root.child('users/'+auth.uid+'/j').val()) && newData.child('at').val() <= now && newData.child('at').val() > now - 120000 && !newData.child('re').exists() && !newData.child('up').exists()) || (data.exists() && !newData.exists() && ((auth != null && root.child('admin/'+auth.uid).val() === true) || root.child('mine/'+auth.uid+'/'+$id).val() === 'b/'+$s+'/posts/'+$id)))",
+      ".validate": "newData.hasChildren(['k','t','jo','d','at'])",
+      "k": {
+       ".validate": "newData.val() === 'share' || newData.val() === 'ask'"
+      },
+      "t": {
+       ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 500"
+      },
+      "jo": {
+       ".validate": "newData.isString() && newData.val().matches(/^[0-9]$/)"
+      },
+      "n": {
+       ".validate": "newData.isString() && newData.val().length <= 12 && ((auth != null && root.child('admin/'+auth.uid).val() === true) || (!newData.val().contains('강도사') && !newData.val().contains('목사')))"
+      },
+      "r": {
+       ".validate": "newData.val() === '' || (newData.val() === '강도사님' && (auth != null && root.child('admin/'+auth.uid).val() === true)) || (newData.val() === '섬김이' && root.child('lead/'+auth.uid).val() === true)"
+      },
+      "at": {
+       ".validate": "newData.isNumber()"
+      },
+      "d": {
+       ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 366"
+      },
+      "re": {
+       "$rid": {
+        ".write": "auth != null && ((!data.exists() && (auth != null && root.child('users/'+auth.uid+'/n').exists()) && ($s === 'pub' || (auth != null && root.child('admin/'+auth.uid).val() === true) || $s === root.child('users/'+auth.uid+'/j').val()) && root.child('b/'+$s+'/posts/'+$id).exists() && newData.child('at').val() <= now && newData.child('at').val() > now - 120000) || (data.exists() && !newData.exists() && ((auth != null && root.child('admin/'+auth.uid).val() === true) || root.child('mine/'+auth.uid+'/'+$rid).val() === 'b/'+$s+'/posts/'+$id+'/re/'+$rid)))",
+        ".validate": "newData.hasChildren(['t','at'])",
+        "t": {
+         ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 400"
+        },
+        "jo": {
+         ".validate": "newData.isString() && newData.val().matches(/^[0-9]$/)"
+        },
+        "n": {
+         ".validate": "newData.isString() && newData.val().length <= 12 && ((auth != null && root.child('admin/'+auth.uid).val() === true) || (!newData.val().contains('강도사') && !newData.val().contains('목사')))"
+        },
+        "r": {
+         ".validate": "newData.val() === '' || (newData.val() === '강도사님' && (auth != null && root.child('admin/'+auth.uid).val() === true)) || (newData.val() === '섬김이' && root.child('lead/'+auth.uid).val() === true)"
+        },
+        "at": {
+         ".validate": "newData.isNumber()"
+        },
+        "$o": {
+         ".validate": false
+        }
+       }
+      },
+      "up": {
+       "$uid": {
+        ".write": "auth != null && auth.uid === $uid && (auth != null && root.child('users/'+auth.uid+'/n').exists()) && ($s === 'pub' || (auth != null && root.child('admin/'+auth.uid).val() === true) || $s === root.child('users/'+auth.uid+'/j').val()) && root.child('b/'+$s+'/posts/'+$id).exists()",
+        ".validate": "newData.val() === true"
+       }
+      },
+      "$o": {
+       ".validate": false
+      }
+     }
+    }
+   }
+  },
+  "mine": {
+   "$uid": {
+    ".read": "auth != null && auth.uid === $uid",
+    "$id": {
+     ".write": "auth != null && auth.uid === $uid && ((!data.exists() && newData.isString() && newData.val().endsWith('/'+$id) && (newData.val().beginsWith('b/') || newData.val().beginsWith('ph/')) && !root.child(newData.val()).exists() && newData.parent().parent().parent().child(newData.val()).exists()) || !newData.exists())"
+    }
+   }
+  },
+  "ph": {
+   ".read": "(auth != null && root.child('users/'+auth.uid+'/n').exists())",
+   "$j": {
+    "$id": {
+     ".write": "auth != null && ((!data.exists() && (auth != null && root.child('users/'+auth.uid+'/n').exists()) && ((auth != null && root.child('admin/'+auth.uid).val() === true) || $j === root.child('users/'+auth.uid+'/j').val()) && newData.child('at').val() <= now && newData.child('at').val() > now - 120000 && newData.parent().parent().parent().child('pf/'+$j+'/'+$id).exists()) || (data.exists() && !newData.exists() && ((auth != null && root.child('admin/'+auth.uid).val() === true) || root.child('mine/'+auth.uid+'/'+$id).val() === 'ph/'+$j+'/'+$id)))",
+     ".validate": "newData.hasChildren(['s','at'])",
+     "s": {
+      ".validate": "newData.isString() && newData.val().length >= 10 && newData.val().length <= 80000"
+     },
+     "c": {
+      ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 80"
+     },
+     "at": {
+      ".validate": "newData.isNumber()"
+     },
+     "$o": {
+      ".validate": false
+     }
+    }
+   }
+  },
+  "pf": {
+   ".read": "(auth != null && root.child('users/'+auth.uid+'/n').exists())",
+   "$j": {
+    "$id": {
+     ".write": "auth != null && ((!data.exists() && (auth != null && root.child('users/'+auth.uid+'/n').exists()) && ((auth != null && root.child('admin/'+auth.uid).val() === true) || $j === root.child('users/'+auth.uid+'/j').val()) && newData.parent().parent().parent().child('ph/'+$j+'/'+$id).exists()) || (data.exists() && !newData.exists() && ((auth != null && root.child('admin/'+auth.uid).val() === true) || root.child('mine/'+auth.uid+'/'+$id).val() === 'ph/'+$j+'/'+$id)))",
+     ".validate": "newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length <= 600000"
+    }
+   }
+  },
+  "pl": {
+   ".read": "(auth != null && root.child('users/'+auth.uid+'/n').exists())",
+   "$j": {
+    "$id": {
+     "$k": {
+      "$uid": {
+       ".write": "auth != null && auth.uid === $uid && (auth != null && root.child('users/'+auth.uid+'/n').exists()) && root.child('ph/'+$j+'/'+$id).exists() && $k.matches(/^[0-2]$/)",
+       ".validate": "newData.val() === true"
+      }
+     }
+    }
+   }
+  },
+  "cover": {
+   ".read": "(auth != null && root.child('users/'+auth.uid+'/n').exists())",
+   "$j": {
+    ".write": "(auth != null && root.child('users/'+auth.uid+'/n').exists()) && ((auth != null && root.child('admin/'+auth.uid).val() === true) || $j === root.child('users/'+auth.uid+'/j').val())",
+    ".validate": "newData.isString() && root.child('ph/'+$j+'/'+newData.val()).exists()"
+   }
+  },
+  "meet": {
+   ".read": "(auth != null && root.child('users/'+auth.uid+'/n').exists())",
+   "$j": {
+    ".write": "(auth != null && root.child('users/'+auth.uid+'/n').exists()) && ((auth != null && root.child('admin/'+auth.uid).val() === true) || $j === root.child('users/'+auth.uid+'/j').val())",
+    ".validate": "newData.hasChildren(['d','p'])",
+    "d": {
+     ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/)"
+    },
+    "p": {
+     ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30"
+    },
+    "$o": {
+     ".validate": false
+    }
+   }
+  },
+  "go": {
+   ".read": "(auth != null && root.child('users/'+auth.uid+'/n').exists())",
+   "$j": {
+    "$uid": {
+     ".write": "auth != null && auth.uid === $uid && (auth != null && root.child('users/'+auth.uid+'/n').exists()) && $j === root.child('users/'+auth.uid+'/j').val()",
+     ".validate": "newData.val() === true"
+    }
+   }
+  },
+  "w": {
+   ".read": "(auth != null && root.child('users/'+auth.uid+'/n').exists())",
+   "$uid": {
+    ".write": "auth != null && auth.uid === $uid && (auth != null && root.child('users/'+auth.uid+'/n').exists())",
+    ".validate": "newData.child('n').val() === root.child('users/'+$uid+'/n').val() && newData.child('j').val() === root.child('users/'+$uid+'/j').val()",
+    "n": {
+     ".validate": "newData.isString()"
+    },
+    "j": {
+     ".validate": "newData.isString()"
+    },
+    "r": {
+     ".validate": "newData.val() === '' || (newData.val() === '강도사님' && (auth != null && root.child('admin/'+auth.uid).val() === true)) || (newData.val() === '섬김이' && root.child('lead/'+auth.uid).val() === true)"
+    },
+    "x": {
+     ".validate": "newData.isNumber()"
+    },
+    "z": {
+     ".validate": "newData.isNumber()"
+    },
+    "a": {
+     ".validate": "newData.isNumber()"
+    },
+    "m": {
+     ".validate": "newData.isNumber()"
+    },
+    "s": {
+     ".validate": "newData.isNumber()"
+    },
+    "ts": {
+     ".validate": "newData.isNumber()"
+    },
+    "k": {
+     "0": {
+      ".validate": "newData.isNumber()"
+     },
+     "1": {
+      ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 12"
+     },
+     "2": {
+      ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 12"
+     },
+     "$o": {
+      ".validate": false
+     }
+    },
+    "e": {
+     "0": {
+      ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 10"
+     },
+     "1": {
+      ".validate": "newData.isNumber()"
+     },
+     "$o": {
+      ".validate": false
+     }
+    },
+    "t": {
+     "0": {
+      ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+     },
+     "1": {
+      ".validate": "newData.isNumber()"
+     },
+     "$o": {
+      ".validate": false
+     }
+    },
+    "$o": {
+     ".validate": false
+    }
+   }
+  }
+ }
+}
