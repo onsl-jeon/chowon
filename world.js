@@ -401,8 +401,8 @@ export async function start(host, api) {
   function hearPeers({ peers: all }) {
     const seen = new Set; for (const p of all) {
       const w = p.presence?.w; if (p.sameTab || p.kind !== 'viewer' || !w || typeof w !== 'object') continue; seen.add(p.peer); const name = String(w.n || '친구').slice(0, 12), jo = num(w.j, 0, 9) | 0, role = ['섬김이', '강도사님'].includes(w.r) ? w.r : '', look = typeof w.k === 'string' ? AV.dec(w.k, hashS(name)) : AV.defLook(hashS(name)), id = JSON.stringify([name, jo, role, AV.enc(look)]), h = num(w.h, 0, 10) | 0; let a = peers.get(p.peer);
-      if (!a || a.id !== id) { const o = a; a = new Actor(scene, { name, jo, role, look, lamb: !!look.lb, color: AV.TOPC[look.c1], player: 1, x: o?.x ?? num(w.x, -48, h === 10 ? 120 : 48) + (h ? BX(h) : 0), z: o?.z ?? num(w.z, -48, 48), id, uid: p.peer, h, eS: w.e?.[1], tS: w.t?.[1], vS: w.v?.[1] }); if (a.lamb) { a.scale = 1.12; a.g.scale.setScalar(1.12) } o?.remove(); label(a, role || jo + '조', 'peer'); peers.set(p.peer, a) }
-      a.nx = num(w.x, -48, h === 10 ? 120 : 48) + (h ? BX(h) : 0); a.nz = num(w.z, -48, 48); if (h !== a.h || Math.abs(a.nx - a.x) > 60) { a.x = a.nx; a.z = a.nz } a.h = h; a.g.visible = h === inH; a.na = num(w.a, -7, 7); a.ns = num(w.m, 0, 8); a.sit = Number.isFinite(w.s) ? { y: num(w.s, -2, 9) } : null;
+      if (!a || a.id !== id) { const o = a; a = new Actor(scene, { name, jo, role, look, lamb: !!look.lb, color: AV.TOPC[look.c1], player: 1, x: o?.x ?? num(w.x, -48, h === 10 ? 170 : 48) + (h ? BX(h) : 0), z: o?.z ?? num(w.z, -48, 48), id, uid: p.peer, h, eS: w.e?.[1], tS: w.t?.[1], vS: w.v?.[1] }); if (a.lamb) { a.scale = 1.12; a.g.scale.setScalar(1.12) } o?.remove(); label(a, role || jo + '조', 'peer'); peers.set(p.peer, a) }
+      a.nx = num(w.x, -48, h === 10 ? 170 : 48) + (h ? BX(h) : 0); a.nz = num(w.z, -48, 48); if (h !== a.h || Math.abs(a.nx - a.x) > 60) { a.x = a.nx; a.z = a.nz } a.h = h; a.g.visible = h === inH; a.na = num(w.a, -7, 7); a.ns = num(w.m, 0, 8); a.sit = Number.isFinite(w.s) ? { y: num(w.s, -2, 20) } : null;
       if (Array.isArray(w.e) && w.e[1] !== a.eS) { a.eS = w.e[1]; if (w.e[0] === 'end') a.act = ''; if (['wave', 'pray', 'bless', 'jump', 'loud', 'still'].includes(w.e[0])) { a.do(w.e[0]); if (w.e[0] === 'bless') heart(a) } } if (Array.isArray(w.t) && w.t[1] !== a.tS) { a.tS = w.t[1]; if (h === inH) say(a, String(w.t[0]).slice(0, 60)); log(a.name, String(w.t[0]).slice(0, 60)) }
       if (Array.isArray(w.v) && w.v[1] !== a.vS) { a.vS = w.v[1]; const to = w.v[0] === api.me.uid ? me : peers.get(w.v[0]); if (to && h === inH) { heart(to, 6); a.do('bless') } if (to === me) { api.toast(`${a.name}님이 하트를 보냈어요.`); tone(880, 1320, .25, .08); tone(1320, 1760, .3, .06, 'sine', .15) } }
     } for (const [k, a] of peers) if (!seen.has(k)) { a.remove(); peers.delete(k) } people();
@@ -470,17 +470,16 @@ export async function start(host, api) {
     getChurch(); stand(); goal = null; inH = 10; cExit = k; for (const o of outdoor) o.visible = false; for (const a of [...flock, ...friends, jesus]) a.g.visible = false;
     seats.length = 0; seats.push(...RC.seats); solid.length = 0;
     const [x, z, a, yw] = RC.entry(k); me.x = x + (Math.random() - .5) * .6; me.z = z; me.a = a; me.y = floorY(me.x, me.z); yaw = yw; pit = .3; zoom = dist = 5.2; look.set(me.x, me.y + 1.4, me.z);
-    for (const a of peers.values()) a.g.visible = a.h === inH; tone(392, 294, .5, .05, 'sine'); api.toast(k === 'side' ? '초원교회 옆문 로비예요. 계단이나 엘리베이터로 2층에 올라갈 수 있어요.' : '초원교회 1층 거실이에요. 로비를 지나 계단이나 엘리베이터로 2층 소망홀에 갈 수 있어요.'); lastSent = ''; open('');
+    for (const a of peers.values()) a.g.visible = a.h === inH; tone(392, 294, .5, .05, 'sine'); api.toast(k === 'side' ? '초원교회 옆문 로비예요. 계단이나 엘리베이터로 2층과 3층에 올라갈 수 있어요.' : '초원교회 1층 거실이에요. 로비를 지나 계단이나 엘리베이터로 2층 소망홀, 3층 은혜홀에 갈 수 있어요.'); lastSent = ''; open('');
   }
   function churchDo(k, sp) {
     if (k === 'out' || k === 'side') { cExit = k; leaveHouse(); return }
-    if (k === 'up' || k === 'down') { const [x, z, a, yw] = RC.entry(k); stand(); goal = null; me.x = x; me.z = z; me.a = a; me.y = floorY(x, z); yaw = yw; look.set(me.x, me.y + 1.4, me.z); tone(660, 880, .25, .05, 'sine'); tone(880, 660, .3, .05, 'sine', .35); api.toast(k === 'up' ? '엘리베이터를 타고 2층에 왔어요.' : '엘리베이터를 타고 1층에 왔어요.'); lastSent = ''; return }
+    if (/^(up|down|f[123])$/.test(k)) { const [x, z, a, yw] = RC.entry(k); stand(); goal = null; me.x = x; me.z = z; me.a = a; me.y = floorY(x, z); yaw = yw; look.set(me.x, me.y + 1.4, me.z); tone(660, 880, .25, .05, 'sine'); tone(880, 660, .3, .05, 'sine', .35); api.toast(`엘리베이터를 타고 ${k === 'up' ? 2 : k === 'down' ? 1 : k[1]}층에 왔어요.`); lastSent = ''; return }
     if (k === 'tea') { me.do('pet'); tone(880, 660, .3, .05); api.toast('따뜻한 차 한 잔을 받았어요. 곁에 있는 친구와 나눠 보세요.'); return }
     if (k === 'water') { me.do('pet'); tone(990, 760, .2, .04); api.toast('시원한 물 한 잔을 마셨어요.'); return }
     if (k === 'tree') { emote('wave'); api.toast('성탄 나무 앞에서 손을 흔들었어요. 메리 크리스마스!'); return }
-    if (k === 'third') { api.toast('3층은 아직 준비 중이에요.'); return }
     if (k === 'kneel') { me.a = sp?.a ?? 0; emote('still'); return }
-    if (k === 'office') { emote('wave'); api.toast('교역자실에 인사를 드렸어요.') }
+    if (k === 'office') { emote('wave'); api.toast(sp?.m || '교역자실에 인사를 드렸어요.') }
   }
   function enterHouse(n) {
     if (!api.can(n)) { api.toast(`${n}조 집은 ${n}조 조원만 들어갈 수 있어요.`); return }
@@ -624,7 +623,7 @@ export async function start(host, api) {
   function tap(cx, cy) {
     const b = cv.getBoundingClientRect(), px = cx - b.left, py = cy - b.top; let best = null, bd = 46; if (!inH) for (const f of fruits) { const p3 = f.userData.bk.getWorldPosition(new T.Vector3), q = scr(p3.x, p3.y - .2, p3.z); if (q && Math.hypot(q[0] - px, q[1] - py) < 40) { open('share'); return } } for (const a of [...friends, ...flock, ...peers.values(), jesus]) { if (!a.g.visible) continue; const q = scr(a.x, a.y + a.top * a.scale * .55, a.z), d = q && Math.hypot(q[0] - px, q[1] - py); if (q && d < bd) { bd = d; best = a } }
     if (best) { walk(best.x, best.z, best === jesus ? 1.7 : 1.35, () => { if (flock.includes(best)) pet(best); else if (best === jesus) { me.a = Math.atan2(best.x - me.x, best.z - me.z); open('word') } else { me.a = Math.atan2(best.x - me.x, best.z - me.z); emote('wave') } }); return }
-    v3.set(px / vw * 2 - 1, 1 - py / vh * 2, .5).unproject(cam).sub(cam.position).normalize(); const o = cam.position; let t = 0; for (let i = 0; i < 400; i++) { t += .12 + t * .012; const x = o.x + v3.x * t, y = o.y + v3.y * t, z = o.z + v3.z * t; if (t > 70) return; if (y <= floorY(x, z)) { if (inH ? Math.abs(x - BX(inH)) > BR2(inH)[0] || Math.abs(z) > BR2(inH)[1] : Math.hypot(x, z) > 46) return; walk(x, z, .15, null); mark.position.set(x, floorY(x, z) + .06, z); mark.material.opacity = 1; return } }
+    v3.set(px / vw * 2 - 1, 1 - py / vh * 2, .5).unproject(cam).sub(cam.position).normalize(); const o = cam.position; let t = 0; for (let i = 0; i < 400; i++) { t += .12 + t * .012; const x = o.x + v3.x * t, y = o.y + v3.y * t, z = o.z + v3.z * t; if (t > 70) return; if (y <= floorY(x, z)) { if (inH === 10 ? Math.hypot(x - me.x, z - me.z) > 30 : inH ? Math.abs(x - BX(inH)) > BR2(inH)[0] || Math.abs(z) > BR2(inH)[1] : Math.hypot(x, z) > 46) return; walk(x, z, .15, null); mark.position.set(x, floorY(x, z) + .06, z); mark.material.opacity = 1; return } }
   }
   const K = { ArrowUp: 'f', KeyW: 'f', ArrowDown: 'b', KeyS: 'b', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ShiftLeft: 'run', ShiftRight: 'run' };
   on(window, 'keydown', e => { if (e.target.closest?.('input,textarea,select,dialog') || e.metaKey || e.ctrlKey || e.altKey) return; const k = K[e.code]; if (k) { keys[k] = 1; if (k !== 'run') e.preventDefault() } else if (e.code === 'Space' && !e.target.closest?.('button')) { e.preventDefault(); emote('jump') } else if (e.code === 'KeyE') use?.f(); else if (e.key === 'Enter' && !e.target.closest?.('button,a')) { e.preventDefault(); $('wT').focus() } else if (e.key === 'Escape') des ? designer(false) : panel ? open('') : 0 }); on(window, 'keyup', e => { const k = K[e.code]; if (k) keys[k] = 0 }); on(window, 'blur', () => keys = {});
@@ -686,7 +685,7 @@ export async function start(host, api) {
     const dd = (x, z) => Math.hypot(me.x - x, me.z - z), pe = [...peers.values()].filter(a => a.h === inH && dd(a.x, a.z) < 2).sort((p, q) => dd(p.x, p.z) - dd(q.x, q.z))[0];
     if (me.act === 'still' || me.act === 'loud') return endPray;
     if (inH === 10) {
-      const w2 = RC.zone(me.x, me.z), quiet = /소망홀|사랑홀|기쁨홀|Tube [13]/.test(w2);
+      const w2 = RC.zone(me.x, me.z), quiet = /소망홀|사랑홀|기쁨홀|은혜홀|Tube [13]/.test(w2);
       if (me.sit) return quiet ? { t: '조용히 기도하기', f: () => emote('still') } : { t: '두 손 모아 기도하기', f: () => emote('pray') };
       const sp = RC.near(me); if (sp) return { t: sp.t, f: () => churchDo(sp.k, sp) };
       if (pe) return { t: `${pe.name}님에게 하트`, f: () => sendHeart(pe) };
