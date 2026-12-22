@@ -337,7 +337,7 @@
      ".validate": "newData.isString() && newData.val().length <= 40"
     },
     "h": {
-     ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
+     ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10"
     },
     "v": {
      "0": {
