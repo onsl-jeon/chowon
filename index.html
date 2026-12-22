@@ -131,7 +131,9 @@ nav.tabs a{flex:1;max-width:220px;text-align:center;padding:17px 4px 15px;color:
 </section>
 
 <style>dialog{border:0;border-radius:16px;padding:24px;width:min(92vw,400px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0008}dialog label:not(.chk){display:grid;gap:4px;font-size:14px}</style>
-<dialog id="dlg"><form class="form" id="meForm" style="margin:0"><h2 id="dlgT"></h2><p class="sm">이름과 통독반만 적으면 돼요. 이 기기에서는 다음에도 그대로 이어져요.</p><label>이름<input id="m-name" maxlength="12" required autocomplete="name"></label><label>통독반<select id="m-jo"></select></label><label id="m-codeL" hidden>입장 코드<input id="m-code" maxlength="30" autocomplete="off" placeholder="강도사님께 받은 코드"></label><p class="sm" id="m-msg" role="alert"></p><div class="row"><button class="go" id="m-ok"></button><button class="line" type="button" id="m-adm" hidden>관리</button><button class="line" type="button" id="out" hidden>로그아웃</button><button class="line" type="button" id="m-no">닫기</button></div><button type="button" class="sm lnk" id="m-g">강도사님이신가요? Google로 로그인</button></form></dialog>
+<dialog id="dlg"><div class="form" style="margin:0"><h2 id="dlgT"></h2>
+<div id="m-start"><p class="sm">Google 계정으로 시작하면 휴대폰을 바꿔도 내 기록이 그대로 이어져요.</p><button type="button" class="gbtn" id="m-g"><svg viewBox="0 0 48 48" aria-hidden="true" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Google로 시작하기</span></button><p class="sm warn" id="m-kakao" hidden>카카오톡이나 인스타그램 안에서 열면 Google 로그인이 막혀요. 오른쪽 위 메뉴에서 "다른 브라우저로 열기"를 눌러 주세요.</p><p class="sm" id="m-gmsg" role="alert"></p><button type="button" class="sm lnk" id="m-anon">Google 계정 없이 이 기기에서만 시작하기</button><div class="row"><button class="line" type="button" id="m-no0">닫기</button></div></div>
+<form id="meForm" hidden><p class="sm" id="m-hint">이름과 통독반을 알려 주세요. 조원들에게 이 이름으로 보여요.</p><label>이름<input id="m-name" maxlength="12" required autocomplete="name"></label><label>통독반<select id="m-jo"></select></label><label id="m-codeL" hidden>입장 코드<input id="m-code" maxlength="30" autocomplete="off" placeholder="강도사님께 받은 코드"></label><p class="sm" id="m-acct"></p><p class="sm" id="m-msg" role="alert"></p><div class="row"><button class="go" id="m-ok"></button><button class="line" type="button" id="m-adm" hidden>관리</button><button class="line" type="button" id="m-link" hidden>Google 계정 잇기</button><button class="line" type="button" id="out" hidden>로그아웃</button><button class="line" type="button" id="m-no">닫기</button></div></form></div></dialog>
 <dialog id="bgdlg"><div class="form" style="margin:0"><h2 id="bgT"></h2><div id="bgs"></div><button class="line" id="bgUp">내 사진 올리기</button><label>배경과 함께 보일 구절 (비우면 구절 없이)<textarea id="bg-v" maxlength="200" rows="2"></textarea></label><label>출처<input id="bg-r" maxlength="40" placeholder="예: 창 22:14"></label><div class="row"><button class="go" id="bgSave">저장</button><button class="line" id="bgDef">처음 것으로</button><button class="line" id="bgNo">닫기</button></div></div></dialog>
 <dialog id="adm"><div class="form" style="margin:0"><h2>관리</h2>
  <h3>통독 첫날</h3><p class="sm">이날이 통독표의 1일째가 돼요.</p><div class="row"><input type="date" id="a-start" aria-label="통독 첫날"><button class="go" id="a-startB">저장</button></div>
@@ -152,6 +154,32 @@ nav.tabs a{flex:1;max-width:220px;text-align:center;padding:17px 4px 15px;color:
 .pp small.ttl{font-size:.86em;color:var(--soft)}.lnk{justify-self:start;text-decoration:underline;min-height:40px}
 #adm{width:min(94vw,460px);max-height:88vh}#adm h3{font-size:16px;margin-top:8px}#adm input:not([type=checkbox]){flex:1;min-width:0}#a-users h3{margin:14px 0 2px}#a-users .chk{min-height:38px;font-weight:500}
 #bgdlg textarea{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border-radius:12px;border:1px solid var(--line);background:#fff;color:#1f1f1f;font:600 16px/1.2 inherit;cursor:pointer}.gbtn:hover{background:#f6f8f4}.gbtn:disabled{opacity:.6}.warn{color:#9a4b00}
+.two.three{grid-template-columns:1fr 1fr 1fr}.two.three a{font-size:16px}
+.pr.ok{opacity:.8}.pr p{white-space:pre-wrap}
+#wp.big{z-index:6;top:62px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-height:none;width:min(560px,calc(100% - 24px))}
+#wp p{padding-left:0}.wv{padding-left:20px!important;text-indent:-20px}.wref{padding:0!important;font:700 18px/1.4 Hahmlet,serif;color:#1f5f8a;margin:6px 0 4px}
+.wv{margin:0 0 7px;font:400 17px/1.75 Hahmlet,serif;color:#1d2a22}.wv i{font:600 12px "IBM Plex Sans KR",sans-serif;color:#1f7a43;font-style:normal;margin-right:6px;vertical-align:2px}.wv small{display:block;color:var(--soft);font-size:14px}
+#wp h3{font:700 16px Hahmlet,serif;color:#1f7a43}
+.wdone{display:flex;gap:8px;align-items:center;margin:18px 0 6px;padding:14px;border-radius:14px;background:#eaf5e2;font-weight:700}
+.wpf{display:grid;gap:8px;margin:10px 0 6px}.wpf textarea{min-height:80px;border-radius:12px;border:1px solid var(--line);padding:10px 12px;font:inherit;user-select:text;-webkit-user-select:text}.wpf .row{justify-content:space-between;align-items:center}
+.wpr{padding:12px 0;border-bottom:1px solid var(--line)}.wpr p{margin:4px 0 6px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}.wpr.ok b::after{content:" 응답";font-size:12px;color:#1f7a43;margin-left:6px}
+.wrow.m{flex-wrap:wrap}.wrow.m button+button{margin-left:-4px}
+.wl.jesus b{background:#fff6dc;color:#5a3a12;box-shadow:0 0 0 2px #ffd98a,0 2px 10px #ffb34766}.wl.jesus p{font-family:Hahmlet,serif}
+#world.wdes .wbar,#world.wdes #wU,#world.wdes #wstick,#world.wdes #wp{display:none!important}
+#wd{position:absolute;z-index:7;right:12px;top:12px;bottom:12px;width:min(400px,calc(100% - 24px));display:flex;flex-direction:column;background:#fffffffa;border-radius:22px;box-shadow:0 10px 40px #0b2a1a4d;color-scheme:light;--line:#d5e3d3;--leaf:#1f7a43;--soft:#50695a;overflow:hidden}
+#wd[hidden]{display:none}
+#wd header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px 6px}#wd h2{font:700 20px Hahmlet,serif;margin:0}#wd header .row{gap:6px}#wd header button{min-height:40px;padding:0 14px}
+.wseg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin:6px 16px;padding:4px;border-radius:14px;background:#eef4ea}.wseg button{min-height:38px;border-radius:10px;font-weight:700;font-size:14px}.wseg [aria-pressed=true]{background:#fff;color:#1f7a43;box-shadow:0 1px 4px #0002}
+.wtabs{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--line)}.wtabs button{flex:1;min-height:42px;font-weight:700;color:var(--soft);border-bottom:3px solid transparent;border-radius:0}.wtabs [aria-selected=true]{color:#1f7a43;border-color:#1f7a43}
+.wdb{flex:1;overflow:auto;padding:4px 16px 18px;touch-action:pan-y;overscroll-behavior:contain}.wdb h3{font-size:14px;margin:14px 0 6px;color:#2d3f33}
+.wopt.th button{width:58px;height:58px;padding:0;border-radius:14px;overflow:hidden;border:2px solid transparent;background:#f3efe6}.wopt.th img{width:100%;height:100%;display:block}.wopt.th [aria-pressed=true]{border-color:#1f7a43;box-shadow:0 0 0 2px #fff inset}
+.wopt .line{min-height:38px;padding:0 13px;font-size:14px}.wdb .dot{width:38px;height:38px}
+.wtip{margin-top:16px}
+@media (max-width:699px){#wd{left:0;right:0;top:auto;bottom:0;width:auto;height:52%;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}#wd header{padding-top:12px}}
+@media (prefers-color-scheme:dark){#wd,#wp{color:#133020}}
+
+.rest{padding:6px 2px}.rest h3{font-size:19px;margin:6px 0 8px}.rest p{padding-left:0!important}.rest .row{flex-wrap:wrap;gap:8px;margin-top:8px}.rest .line{font-size:14px}
 </style>
 <script type="module" src="app.js"></script>
 </body></html>

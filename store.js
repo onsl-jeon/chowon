@@ -26,12 +26,15 @@ async function fire(cfg) {
     get uid() { return auth.currentUser?.uid || null },
     get google() { return !!auth.currentUser?.providerData?.some(p => p.providerId === 'google.com') },
     get email() { return auth.currentUser?.email || '' },
+    get name() { return auth.currentUser?.displayName || '' },
     onAuth: cb => F.onAuthStateChanged(auth, u => cb(u?.uid || null)),
     anon: async () => (await F.signInAnonymously(auth)).user.uid,
+    // 이 기기에서 이름만으로 시작했던 사람은 같은 계정에 Google을 이어 붙여 기록을 그대로 가져간다
     googleIn: async () => {
-      const p = new F.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
-      try { return (await F.signInWithPopup(auth, p)).user.uid } catch (e) {
-        if (/popup-blocked|operation-not-supported/.test(e.code || '')) { sessionStorage.setItem('chowon-redirect', '1'); await F.signInWithRedirect(auth, p); return null }
+      const p = new F.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); const u = auth.currentUser, link = u && u.isAnonymous;
+      try { return (link ? await F.linkWithPopup(u, p) : await F.signInWithPopup(auth, p)).user.uid } catch (e) {
+        if (/credential-already-in-use|email-already-in-use/.test(e.code || '')) { const c = F.GoogleAuthProvider.credentialFromError(e); if (c) return (await F.signInWithCredential(auth, c)).user.uid }
+        if (/popup-blocked|operation-not-supported/.test(e.code || '')) { sessionStorage.setItem('chowon-redirect', '1'); link ? await F.linkWithRedirect(u, p) : await F.signInWithRedirect(auth, p); return null }
         throw e
       }
     },
@@ -82,10 +85,10 @@ function local() {
   const key = () => Date.now().toString(36).padStart(9, '0') + Math.random().toString(36).slice(2, 9);
   return {
     kind: 'local', TS,
-    get uid() { return uid }, get google() { return !!(uid && val('admin/' + uid)) }, email: '',
+    get uid() { return uid }, get google() { return !!(uid && localStorage.getItem('chowon-local-google-' + uid)) }, email: '', name: '',
     onAuth: cb => { auths.add(cb); queueMicrotask(() => cb(uid)); return () => auths.delete(cb) },
     anon: async () => { if (!uid) setUid('u' + key()); return uid },
-    googleIn: async () => { load(); if (!uid) setUid('g' + key()); if (!T.admin) put('admin/' + uid, true); save(); return uid },
+    googleIn: async () => { if (!uid) setUid('u' + key()); localStorage.setItem('chowon-local-google-' + uid, '1'); for (const f of auths) f(uid); return uid },
     out: async () => setUid(null),
     on: (p, o, cb) => { const s = { p, o, cb, last: undefined }; subs.add(s); queueMicrotask(() => { if (!subs.has(s)) return; s.last = JSON.stringify(pick(val(p), o)); cb(clone(JSON.parse(s.last))) }); return () => subs.delete(s) },
     get: async p => clone(val(p)),

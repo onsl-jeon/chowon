@@ -5,7 +5,7 @@
   "admin": {
    ".read": "auth != null",
    "$uid": {
-    ".write": "auth != null && ((auth.uid === $uid && auth.token.firebase.sign_in_provider === 'google.com' && !root.child('admin').exists()) || (auth != null && root.child('admin/'+auth.uid).val() === true))",
+    ".write": "auth != null && ((auth.uid === $uid && auth.token.email === 'gopab2796@gmail.com' && auth.token.email_verified === true) || (auth != null && root.child('admin/'+auth.uid).val() === true))",
     ".validate": "newData.val() === true"
    }
   },
@@ -177,7 +177,7 @@
    "$uid": {
     ".read": "auth != null && auth.uid === $uid",
     "$id": {
-     ".write": "auth != null && auth.uid === $uid && ((!data.exists() && newData.isString() && newData.val().endsWith('/'+$id) && (newData.val().beginsWith('b/') || newData.val().beginsWith('ph/')) && !root.child(newData.val()).exists() && newData.parent().parent().parent().child(newData.val()).exists()) || !newData.exists())"
+     ".write": "auth != null && auth.uid === $uid && ((!data.exists() && newData.isString() && newData.val().endsWith('/'+$id) && (newData.val().beginsWith('b/') || newData.val().beginsWith('ph/') || newData.val().beginsWith('pray/')) && !root.child(newData.val()).exists() && newData.parent().parent().parent().child(newData.val()).exists()) || !newData.exists())"
     }
    }
   },
@@ -247,6 +247,51 @@
     }
    }
   },
+  "pray": {
+   "$j": {
+    ".read": "(auth != null && root.child('users/'+auth.uid+'/n').exists()) && ((auth != null && root.child('admin/'+auth.uid).val() === true) || $j === root.child('users/'+auth.uid+'/j').val())",
+    ".indexOn": [
+     "at"
+    ],
+    "$id": {
+     ".write": "auth != null && ((!data.exists() && (auth != null && root.child('users/'+auth.uid+'/n').exists()) && ((auth != null && root.child('admin/'+auth.uid).val() === true) || $j === root.child('users/'+auth.uid+'/j').val()) && newData.child('at').val() <= now && newData.child('at').val() > now - 120000 && !newData.child('am').exists() && !newData.child('ok').exists()) || (data.exists() && !newData.exists() && ((auth != null && root.child('admin/'+auth.uid).val() === true) || root.child('mine/'+auth.uid+'/'+$id).val() === 'pray/'+$j+'/'+$id)))",
+     ".validate": "newData.hasChildren(['t','at'])",
+     "t": {
+      ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 300"
+     },
+     "n": {
+      ".validate": "newData.isString() && newData.val().length <= 12 && ((auth != null && root.child('admin/'+auth.uid).val() === true) || (!newData.val().contains('강도사') && !newData.val().contains('목사')))"
+     },
+     "at": {
+      ".validate": "newData.isNumber()"
+     },
+     "ok": {
+      ".write": "auth != null && ((auth != null && root.child('admin/'+auth.uid).val() === true) || root.child('mine/'+auth.uid+'/'+$id).val() === 'pray/'+$j+'/'+$id)",
+      ".validate": "newData.val() === true"
+     },
+     "am": {
+      "$uid": {
+       ".write": "auth != null && auth.uid === $uid && (auth != null && root.child('users/'+auth.uid+'/n').exists()) && ((auth != null && root.child('admin/'+auth.uid).val() === true) || $j === root.child('users/'+auth.uid+'/j').val()) && root.child('pray/'+$j+'/'+$id).exists()",
+       ".validate": "newData.val() === true"
+      }
+     },
+     "$o": {
+      ".validate": false
+     }
+    }
+   }
+  },
+  "heart": {
+   "$d": {
+    "$to": {
+     ".read": "auth != null && auth.uid === $to",
+     "$from": {
+      ".write": "auth != null && auth.uid === $from && (auth != null && root.child('users/'+auth.uid+'/n').exists()) && $from !== $to && root.child('users/'+$to+'/n').exists() && $d.matches(/^d[0-9][0-9][0-9]$/)",
+      ".validate": "newData.val() === true"
+     }
+    }
+   }
+  },
   "go": {
    ".read": "(auth != null && root.child('users/'+auth.uid+'/n').exists())",
    "$j": {
@@ -289,14 +334,17 @@
      ".validate": "newData.isNumber()"
     },
     "k": {
+     ".validate": "newData.isString() && newData.val().length <= 40"
+    },
+    "h": {
+     ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9"
+    },
+    "v": {
      "0": {
-      ".validate": "newData.isNumber()"
+      ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
      },
      "1": {
-      ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 12"
-     },
-     "2": {
-      ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 12"
+      ".validate": "newData.isNumber()"
      },
      "$o": {
       ".validate": false

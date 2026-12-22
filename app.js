@@ -6,7 +6,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const FEEL=['와닿았어요','감사해요','행복해요','위로돼요','찔렸어요','다짐해요'],WD='일월화수목금토',JOS=[1,2,3,4,5,6,7,8,9],PA='강도사님',LIKE=['좋아요','부러워요','다음엔 같이요'],PER=15,CAP=10;
 // 날짜별 기본 배경. 처음 일주일은 그날 본문에서 고른 구절과 짝을 지었고, 그 뒤로는 사진을 돌려 쓴다. 강도사님이 날마다 바꿀 수 있다.
 const BG={rainbow:[24,10,30],camels:[24,100,120],stars:[60,10,0],tree:[50,15,0],hills:[62,20,0],well:[44,90,150],light:[30,20,0]},BGK=Object.keys(BG);
-const DAYBG={3:['rainbow','내가 내 무지개를 구름 속에 두었나니','창 9:13'],4:['camels','내가 네게 지시할 땅으로 가라','창 12:1'],5:['stars','하늘을 우러러 뭇별을 셀 수 있나 보라','창 15:5'],6:['tree','여호와께서 마므레 상수리 수풀 근처에서 아브라함에게 나타나시니라','창 18:1'],7:['hills','여호와의 산에서 준비되리라','창 22:14'],8:['well','저녁때라 여인들이 물을 길러 나올 때이었더라','창 24:11'],9:['light','사닥다리가 땅 위에 섰는데 그 꼭대기가 하늘에 닿았고','창 28:12']};
+const DAYBG={3:['rainbow','내가 내 무지개를 구름 속에 두었나니','창 9:13'],4:['camels','내가 네게 지시할 땅으로 가라','창 12:1'],5:['stars','하늘을 우러러 뭇별을 셀 수 있나 보라','창 15:5'],6:['tree','여호와께서 마므레 상수리 수풀 근처에서 아브라함에게 나타나시니라','창 18:1'],8:['hills','여호와의 산에서 준비되리라','창 22:14'],9:['well','저녁때라 여인들이 물을 길러 나올 때이었더라','창 24:11'],11:['light','사닥다리가 땅 위에 섰는데 그 꼭대기가 하늘에 닿았고','창 28:12']};
 const SHEEP=['오늘 분량 끝!!','세 장만 더 읽을게','레위기 읽는 중','저 부르셨어요?','거기, 같이 읽자!','안 밀렸어, 진짜','말씀도 간식도','안 졸았는데요','은혜받는 중'];
 const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5H9L7.5 7.5H4.5A1.5 1.5 0 0 0 3 9v9.5A1.5 1.5 0 0 0 4.5 20h14a1.5 1.5 0 0 0 1.5-1.5V12"/><circle cx="11.5" cy="13.5" r="3.4"/><path d="M18.5 2.5v6M15.5 5.5h6"/></svg>',cam='<button class="cam" data-cam aria-label="사진 올리기" title="사진 올리기">'+CAM+'</button>';
 
@@ -28,7 +28,7 @@ const START=()=>D.cfg.start||'2027-01-01',raw=()=>dn(ymd(new Date()))-dn(START()
 let TODAY=1;const calcToday=()=>{TODAY=Math.max(1,Math.min(NDAYS,raw()))};
 const dateOf=d=>new Date((dn(START())+d-1)*864e5),md=d=>{const t=dateOf(d);return `${t.getUTCMonth()+1}월 ${t.getUTCDate()}일`},wdOf=d=>WD[dateOf(d).getUTCDay()];
 const dk=d=>'d'+String(d).padStart(3,'0');
-const strip=()=>{const a=Math.max(1,Math.min(NDAYS-6,TODAY-4));return Array.from({length:Math.min(7,NDAYS)},(_,i)=>a+i)};
+let stripAt=0;const strip=()=>{const a=Math.max(1,Math.min(NDAYS-6,(stripAt||TODAY)-4));return Array.from({length:Math.min(7,NDAYS)},(_,i)=>a+i)};
 const dstr=s=>{const[y,m,d]=s.split('-').map(Number);return `${m}월 ${d}일 ${WD[new Date(y,m-1,d).getDay()]}요일`};
 const KT=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
 const when=p=>p.at?KT.format(new Date(p.at)):'방금';
@@ -77,7 +77,7 @@ function mineUI(){const n=mineF(S.day).length,a=counts(S.day).reduce((x,y)=>x+y,
 
 function today(){if(!S.day||!strip().includes(S.day))S.day=TODAY;const p=plan(S.day);
  $('days').innerHTML=strip().map(d=>`<button data-d="${d}" aria-pressed="${d===S.day}" aria-label="${md(d)}">${wdOf(d)}<b>${dateOf(d).getUTCDate()}</b></button>`).join('');
- $('ref').innerHTML=p.map(g=>`${g[0]} ${g[2]}${g[3]>g[2]?'–'+g[3]:''}장`).join('<br>');
+ $('ref').innerHTML=p.length?p.map(g=>`${g[0]} ${g[2]}${g[3]>g[2]?'–'+g[3]:''}장`).join('<br>'):'개별통독의 날';
  const pre=raw()<1&&S.day===1;$('pre').hidden=!pre;if(pre)$('pre').textContent=`${md(1)}에 시작해요. 미리 읽어 두어도 좋아요.`;
  const v=verseOf(S.day);$('verse').innerHTML=v?`${esc(v[0])} <span>${esc(v[1])}</span>`:'';paintBg();$('bgBtn').hidden=!isP();
  if(RD!==S.day)reader();else doneUI();
@@ -96,10 +96,12 @@ async function setBg(o){const d=S.day;try{if(o===null)await db.remove('dy/'+dk(d
 
 // 본문 읽기: 장마다 새 쪽에서 시작하고, 절은 쪽 사이에서 잘리지 않게 높이를 재서 나눈다.
 const BIB={};let RD=0,UN=[],PG=[[]],pi=0,tgt=0,pw='';const P=$('pager');
-async function reader(){const d=RD=S.day,gs=plan(d);UN=[];P.innerHTML='<div class="pp"><p style="padding-left:0">본문을 펴는 중이에요.</p></div>';$('chs').innerHTML='';$('pno').textContent='';$('pv').disabled=$('nx').disabled=true;cntUI();
+async function reader(){const d=RD=S.day,gs=plan(d);UN=[];if(!gs.length){UN=[{k:'쉼',rest:1,h:restH()}];$('chs').innerHTML='';cntUI();pages();return}P.innerHTML='<div class="pp"><p style="padding-left:0">본문을 펴는 중이에요.</p></div>';$('chs').innerHTML='';$('pno').textContent='';$('pv').disabled=$('nx').disabled=true;cntUI();
  try{for(const[,c]of gs)BIB[c]||=await fetch(`bible/${c}.json`).then(r=>{if(!r.ok)throw 0;return r.json()})}catch{if(RD===d)P.innerHTML='<div class="pp"><p style="padding-left:0">본문을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.</p><button class="line" data-retry>다시 열기</button></div>';return}
  if(RD!==d)return;for(const[n,c,a,b]of gs)for(let k=a;k<=b;k++){UN.push({k,c,n,h:`<h3>${n} ${k}장</h3>`});for(const[x,v,t]of BIB[c])if(x===k){const m=/^\[([^\]]+)\] (.*)$/.exec(t);UN.push({k,c,h:`<p><i>${v}</i>${m?`<small class="ttl">${esc(m[1])}</small> ${esc(m[2])}`:esc(t)}</p>`})}}
  UN.push({k:'완료',fin:1});pages()}
+// 개별통독의 날: 지난 열나흘 가운데 아직 완료하지 않은 날을 보여 준다
+const restH=()=>{const l=[];for(let d=Math.min(TODAY,RD)-1;d>=1&&d>=RD-14;d--)if(plan(d).length&&!myDone(d))l.push(d);return `<div class="rest"><h3>개별통독의 날이에요</h3><p>통독반이 쉬어 가는 날이에요. 밀린 본문을 따라잡거나, 지난 본문을 다시 천천히 읽어 보세요.</p>${me.in&&l.length?`<p class="sm">아직 완료하지 않은 날</p><div class="row">${l.slice(0,8).map(d=>`<button class="line" data-day="${d}">${md(d)} ${plan(d).map(p=>p[0].slice(0,2)+' '+p[2]+(p[3]>p[2]?'–'+p[3]:'')).join(', ')}</button>`).join('')}</div>`:me.in?'<p class="sm">지난 본문을 모두 읽으셨어요.</p>':''}</div>`};
 const finH=()=>`<div class="fin"><label><input type="checkbox" data-done ${myDone(RD)?'checked':''}>${RD===TODAY?'오늘의':md(RD)} 통독 완료</label><div>${cntT()}</div></div>`;
 const cntT=()=>{if(!me.in)return '이름을 알려 주시면 함께 읽은 사람이 보여요';const n=nRead(RD),w=RD===TODAY?'오늘':`${md(RD)} 본문을`;return n?`${w} ${n}명이 ${RD===TODAY?'다 ':''}읽었어요`:RD>TODAY?'아직 아무도 읽지 않은 날이에요':'첫 번째로 완료해 보세요'};
 const cntUI=()=>{$('cnt').textContent=cntT()};
@@ -111,7 +113,7 @@ function pages(){const W=P.clientWidth,H=P.clientHeight-32;if(!W||!UN.length)ret
  const ks=[];UN.forEach((u,i)=>{if(u.n||u.fin)ks.push([u.fin?'완료':u.k+'장',i])});$('chs').innerHTML=ks.map(([t,i])=>`<button data-u="${i}">${t}</button>`).join('');$('big').setAttribute('aria-pressed',S.big);
  pi=tgt=Math.max(0,PG.findIndex(p=>p.includes(S.pos[RD]||0)));P.scrollLeft=pi*W;sync()}
 function sync(){$('pno').textContent=`${pi+1} / ${PG.length}`;$('pv').disabled=!pi;$('nx').disabled=pi===PG.length-1;const f=UN[PG[pi][0]],fin=PG[pi].length===1&&f.fin;let c=null;for(const b of $('chs').querySelectorAll('[data-u]')){b.removeAttribute('aria-current');if(+b.dataset.u<=PG[pi][0])c=b}c&&c.setAttribute('aria-current','true');
- const v=fin?UN[PG[pi][0]-1]:f;$('read').href=`https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=${v.c}&chap=${v.k}`}
+ const v=fin?UN[PG[pi][0]-1]:f;if(v.c)$('read').href=`https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=${v.c}&chap=${v.k}`}
 const go=i=>{tgt=Math.max(0,Math.min(PG.length-1,i));P.scrollTo({left:tgt*P.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches||Math.abs(tgt-pi)>2?'auto':'smooth'})};
 let st;P.onscroll=()=>{const W=P.clientWidth;if(!W||!UN.length)return;const i=Math.min(PG.length-1,Math.round(P.scrollLeft/W));if(i!==pi){pi=i;sync()}clearTimeout(st);st=setTimeout(()=>{if(!P.clientWidth)return;tgt=pi;if(S.pos[RD]!==PG[pi][0]){S.pos[RD]=PG[pi][0];save()}},160)};
 $('pv').onclick=()=>go(tgt-1);$('nx').onclick=()=>go(tgt+1);
@@ -119,9 +121,13 @@ P.onkeydown=e=>{const k={ArrowLeft:-1,PageUp:-1,ArrowRight:1,PageDown:1}[e.key];
 $('chs').onclick=e=>{const b=e.target.closest('button');if(!b)return;go(PG.findIndex(p=>p.includes(+b.dataset.u)))};
 $('big').onclick=()=>{if(!UN.length)return;S.pos[RD]=PG[pi][0];S.big=!S.big;save();pages()};
 new ResizeObserver(()=>{const k=P.clientWidth+'x'+P.clientHeight;if(P.clientWidth&&k!==pw){pw=k;pages()}else if(!P.clientWidth)pw=''}).observe(P);if(document.fonts){document.fonts.ready.then(()=>pages());document.fonts.addEventListener('loadingdone',()=>{if(RD&&UN.length&&PG[pi]&&PG[pi].length)S.pos[RD]=PG[pi][0];pages()})}
-P.onclick=e=>{if(e.target.closest('[data-retry]'))reader();const c=e.target.closest('[data-done]');if(!c)return;const d=RD,on=c.checked;if(!me.in)c.checked=!on;
- need(async()=>{const k=`done/${dk(d)}/${uid}`;(D.done[dk(d)]||={})[uid]=on?String(me.jo):undefined;if(!on)delete D.done[dk(d)][uid];doneUI();P.querySelector('[data-done]')?.focus({preventScroll:true});
-  try{on?await db.set(k,String(me.jo)):await db.remove(k);if(on)toast(`${me.name}님, ${d===TODAY?'오늘':md(d)} 통독을 마쳤어요.`)}catch(e){oops(e)}})};
+P.onclick=e=>{if(e.target.closest('[data-retry]'))reader();const dd=e.target.closest('[data-day]');if(dd){S.day=+dd.dataset.day;if(!strip().includes(S.day))stripAt=S.day;save();if(me.in)winSubs();subView();today();return}const c=e.target.closest('[data-done]');if(!c)return;const d=RD,on=c.checked;if(!me.in)c.checked=!on;
+ need(async()=>{await setDone(d,on);P.querySelector('[data-done]')?.focus({preventScroll:true})})};
+async function setDone(d,on){const k=`done/${dk(d)}/${uid}`;(D.done[dk(d)]||={})[uid]=on?String(me.jo):undefined;if(!on)delete D.done[dk(d)][uid];doneUI();
+ try{on?await db.set(k,String(me.jo)):await db.remove(k);if(on)toast(`${me.name}님, ${d===TODAY?'오늘':md(d)} 통독을 마쳤어요.`)}catch(e){oops(e)}}
+// 날짜의 본문을 장과 절로 돌려준다 (메타버스의 생수의 말씀에서 쓴다)
+async function passage(d){const gs=plan(d);if(!gs.length)return{title:'개별통독의 날',rest:1,parts:[]};for(const[,c]of gs)BIB[c]||=await fetch(`bible/${c}.json`).then(r=>{if(!r.ok)throw 0;return r.json()});
+ const parts=[];for(const[n,c,a,b]of gs)for(let k=a;k<=b;k++)parts.push({h:`${n} ${k}장`,vs:BIB[c].filter(x=>x[0]===k).map(([,v,t])=>[v,t])});return{title:gs.map(p=>`${p[0]} ${p[2]}${p[3]>p[2]?'–'+p[3]:''}장`).join(', '),parts}}
 
 // 나눔과 질문: 강도사님 답글이 달리기 전의 질문만 맨 위에 두고, 나머지는 쓴 시간 순서(최신 먼저)
 const waits=p=>p.k==='ask'&&!p.re.some(r=>r.r===PA);
@@ -149,13 +155,28 @@ const weekFl=n=>{let t=0;for(let d=Math.max(1,TODAY-6);d<=TODAY;d++)for(const v 
 const nowN=n=>Object.values(doneOf(TODAY)).filter(j=>+j===n).length;
 const waitN=n=>[...list(D.all.pub,'pub'),...list(D.all[n],String(n))].filter(p=>+p.jo===n&&waits(p)).length;
 const FULL={};const full=async(j,id)=>FULL[id]||=await db.get(`pf/${j}/${id}`);
-let pg=0,J=0,DAYSV=false,upJo=0,pics=[];
+let pg=0,J=0,DAYSV=false,PRAYV=false,upJo=0,pics=[];
+// 중보기도 요청함: 조원과 강도사님만 읽고 쓴다
+const prList=(j,v)=>Object.entries(v||{}).filter(([,p])=>p&&p.t).map(([id,p])=>({...p,id,j,am:Object.keys(p.am||{}).length,myAm:!!p.am?.[uid],mine:!!D.mine[id]})).sort((a,b)=>(!!a.ok-!!b.ok)||(b.at||9e15)-(a.at||9e15));
+const PRAY={on:(j,cb)=>db.on('pray/'+j,{last:100},v=>cb(prList(j,v))),
+ add:async(j,t,an)=>{const id=db.key(),path=`pray/${j}/${id}`;await db.update({[path]:{t,n:an?'':me.name,at:db.TS},[`mine/${uid}/${id}`]:path})},
+ amen:(j,id,on)=>on?db.set(`pray/${j}/${id}/am/${uid}`,true):db.remove(`pray/${j}/${id}/am/${uid}`),
+ ok:(j,id,on)=>on?db.set(`pray/${j}/${id}/ok`,true):db.remove(`pray/${j}/${id}/ok`),
+ del:async(j,id)=>{await db.remove(`pray/${j}/${id}`);db.remove(`mine/${uid}/${id}`).catch(()=>{})}};
+const prItem=p=>`<article class="post pr${p.ok?' ok':''}" data-pid="${p.id}"><div>${p.ok?'<span class="tag o">응답</span> ':''}<span class="who">${esc(p.n||'익명')}</span><span class="sm">${when(p)}</span></div><p>${esc(p.t)}</p><div class="row" style="gap:0"><button class="act" data-pa="amen" aria-pressed="${p.myAm}">함께 기도해요 ${p.am}</button>${p.mine||isP()?`<button class="act" data-pa="ok" aria-pressed="${!!p.ok}">${p.ok?'응답 표시 빼기':'응답받았어요'}</button><button class="act" data-pa="del">지우기</button>`:''}</div></article>`;
+function prayPane(){const el=$('pane');if(!el)return;D.pray=prList(J,D.prayV);if(!me.in){el.innerHTML=`<div class="join"><p>이름과 통독반을 알려 주시면 우리 조 기도 제목을 함께 볼 수 있어요.</p><button class="go" data-join>함께하기</button></div>`;return}
+ if(!can(J)){el.innerHTML=`<p class="sm" style="margin-top:16px">${J}조 기도 제목은 ${J}조 조원만 볼 수 있어요.${me.jo?` <a href="#jo-${me.jo}-pray">우리 조 기도함 가기</a>`:''}</p>`;return}
+ if(!$('pform')){el.innerHTML=`<p class="sm" style="margin-top:14px">${J}조와 강도사님만 볼 수 있어요. 서로의 기도 제목을 품고 "함께 기도해요"를 눌러 주세요.</p><form class="form" id="pform"><textarea id="p-text" maxlength="300" placeholder="함께 기도할 제목을 적어 주세요" aria-label="기도 제목"></textarea><div class="row" style="justify-content:space-between"><label class="chk"><input type="checkbox" id="p-anon">이름 없이 올리기</label><button class="go" id="p-go">기도 제목 올리기</button></div></form><div id="plist"></div>`;
+  $('pform').onsubmit=async e=>{e.preventDefault();const t=$('p-text').value.trim();if(!t)return;const b=$('p-go');b.disabled=true;try{await PRAY.add(J,t,$('p-anon').checked);$('p-text').value='';toast('기도 제목을 올렸어요. 조원들이 함께 기도해요.')}catch(e){oops(e)}finally{b.disabled=false}}}
+ const l=D.pray||[],a=l.filter(p=>!p.ok),o=l.filter(p=>p.ok);$('plist').innerHTML=(a.length?a.map(prItem).join(''):'<p class="sm" style="padding:18px 0">아직 올라온 기도 제목이 없어요.</p>')+(o.length?`<h3 class="grp">응답받은 기도 ${o.length}</h3>${o.map(prItem).join('')}`:'')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;const id=b.closest('[data-pid]').dataset.pid,p=(D.pray||[]).find(x=>x.id===id);if(!p)return;const k=b.dataset.pa;
+ (async()=>{try{if(k==='amen')await PRAY.amen(p.j,id,!p.myAm);if(k==='ok')await PRAY.ok(p.j,id,!p.ok);if(k==='del'){if(!confirm('이 기도 제목을 지울까요?'))return;await PRAY.del(p.j,id);toast('기도 제목을 지웠어요.')}}catch(e){oops(e)}})()});
 function groups(){const j=J;$('sub').innerHTML=`<a href="#groups" ${j?'':'aria-current="page"'}>전체 현황</a>`+JOS.map(n=>`<a href="#jo-${n}" ${n===j?'aria-current="page"':''}>${n}조${n===myJo()?' (우리 조)':''}</a>`).join('');$('g-all').hidden=!!j;$('g-one').hidden=!j;
  const c=$('sub').querySelector('[aria-current]');$('sub').scrollLeft=j?c.offsetLeft-120:0;
  if(!j){plots();$('g-one').innerHTML='';return}
  $('g-one').innerHTML=`<div class="ban"><img id="banI" src="img/field-${(j-1)%3+1}.jpg" alt=""><div class="wrap" style="right:0;left:0"><h1>${j}조</h1><p>함께 읽고, 천천히 닮아 가는 우리</p></div></div><div class="wrap"><div class="meetbox" id="meetbox"></div>
- <div class="two"><a href="#jo-${j}" ${DAYSV?'':'aria-current="page"'}>나눔과 질문</a><a href="#jo-${j}-days" ${DAYSV?'aria-current="page"':''}>행복한 날들</a></div><div id="pane" style="padding-bottom:30px"></div></div>`;
- meetUI();banUI();if(DAYSV)days();else board($('pane'))}
+ <div class="two three"><a href="#jo-${j}" ${DAYSV||PRAYV?'':'aria-current="page"'}>나눔과 질문</a><a href="#jo-${j}-days" ${DAYSV?'aria-current="page"':''}>행복한 날들</a><a href="#jo-${j}-pray" ${PRAYV?'aria-current="page"':''}>중보기도</a></div><div id="pane" style="padding-bottom:30px"></div></div>`;
+ meetUI();banUI();if(DAYSV)days();else if(PRAYV)prayPane();else board($('pane'))}
 function plots(){if(J||$('v-groups').hidden)return;$('plots').innerHTML=JOS.map(n=>{const i=(n+TODAY)%9;return `<a href="#jo-${n}" class="${n===myJo()?'mine':''}"><div class="shp"><span class="tagn">${n}조</span><div class="pic1"><img src="img/sheep-${i+1}.jpg" alt=""></div><p>${SHEEP[i]}</p></div>${me.in?`오늘 ${nowN(n)}명 읽었어요<br>이번 주 꽃 ${weekFl(n)}송이${isP()&&waitN(n)?`<br><b class="ask">기다리는 질문 ${waitN(n)}</b>`:''}`:'함께하면 현황이 보여요'}</a>`}).join('')}
 async function banUI(){const j=J,id=D.cover[j];if(!id){if($('banI'))$('banI').src=`img/field-${(j-1)%3+1}.jpg`;return}try{const s=await full(j,id);if(J===j&&$('banI')&&s)$('banI').src=s}catch{}}
 function meetUI(){const j=J,el=$('meetbox');if(!el)return;if(!me.in){el.innerHTML='<p><b>모임데이</b> 함께하면 우리 조 모임 날짜가 보여요</p>';return}
@@ -172,19 +193,22 @@ async function light(id){const j=J,l=album(j),i=l.findIndex(p=>p.id===id),p=l[i]
 const step=d=>{const l=album(J),p=l[l.findIndex(p=>p.id===cur)+d];if(p)light(p.id)};
 
 const meUI=()=>{$('meBtn').textContent=me.in?`${me.name} ${isP()?PA:me.jo+'조'}`:'함께하기';$('admBtn').hidden=!isP()};
-function route(){const h=location.hash.slice(1);if(h==='meta'){if(me.in){if($('world').hidden){meUI();enter()}return}location.hash='today';setTimeout(()=>need(()=>location.hash='meta'));return}if(!$('world').hidden)leave();const m=/^jo-([1-9])(-days)?$/.exec(h),j=m?+m[1]:0,g=j||h==='groups';if(j!==J)pg=0;J=j;DAYSV=!!(m&&m[2]);$('v-today').hidden=g;$('v-groups').hidden=!g;
+function route(){const h=location.hash.slice(1);if(h==='meta'){if(me.in){if($('world').hidden){meUI();enter()}return}location.hash='today';setTimeout(()=>need(()=>location.hash='meta'));return}if(!$('world').hidden)leave();const m=/^jo-([1-9])(-days|-pray)?$/.exec(h),j=m?+m[1]:0,g=j||h==='groups';if(j!==J)pg=0;J=j;DAYSV=m?.[2]==='-days';PRAYV=m?.[2]==='-pray';$('v-today').hidden=g;$('v-groups').hidden=!g;
  document.querySelectorAll('nav.tabs a').forEach(a=>a.hash===(g?'#groups':'#today')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));meUI();subView();
  if(g){$('b-today').innerHTML='';groups()}else{$('g-one').innerHTML='';today()}}
 // 초원 메타버스: 들어갈 때만 world.js를 불러온다. 이름과 조는 함께하기에서 적은 그대로 쓴다.
 let WM=null,WG=0;async function enter(){const g=++WG;document.body.classList.add('inw');$('world').hidden=false;$('wload').className='';$('wlT').textContent=`${me.name}님, 초원으로 가는 중이에요`;$('wlP').textContent='풀을 심고 냇물을 흘려보내고 있어요.';
  try{const w=await import('./world.js');if(g!==WG)return;await new Promise(r=>setTimeout(r,60));const v=verseOf(TODAY);
-  const x=await w.start($('world'),{me:{name:me.name,jo:me.jo,role:role()},day:TODAY,prefs:S.av,pos:S.wp,lines:SHEEP,flowers:counts(TODAY),passage:{title:plan(TODAY).map(p=>`${p[0]} ${p[2]}${p[3]>p[2]?'–'+p[3]:''}장`).join(', '),verse:v?v[0]:'오늘 읽은 말씀 가운데 한 구절을 마음에 담아 보세요.',ref:v?v[1]:''},
-  posts:()=>list(D.day,'pub').filter(p=>p.d===TODAY).sort((a,b)=>(b.at||0)-(a.at||0)).map(p=>({n:`${p.n||'익명'}${p.n&&+p.jo?' '+(+p.jo)+'조':''}${p.k==='ask'?', 질문':''}`,t:p.t})),room:Promise.resolve(room()),rate:db.kind==='firebase'?180:90,toast,save:a=>{S.av=a;save()},go:h=>{location.hash=h}});
+  const x=await w.start($('world'),{me:{name:me.name,jo:me.jo,role:role(),uid,admin:me.admin},day:TODAY,prefs:S.av,pos:S.wp,lines:SHEEP,flowers:counts(TODAY),passage:{title:plan(TODAY).map(p=>`${p[0]} ${p[2]}${p[3]>p[2]?'–'+p[3]:''}장`).join(', ')||'개별통독의 날',verse:v?v[0]:'오늘 읽은 말씀 가운데 한 구절을 마음에 담아 보세요.',ref:v?v[1]:''},
+  posts:()=>list(D.day,'pub').filter(p=>p.d===TODAY).sort((a,b)=>(b.at||0)-(a.at||0)).map(p=>({n:`${p.n||'익명'}${p.n&&+p.jo?' '+(+p.jo)+'조':''}${p.k==='ask'?', 질문':''}`,t:p.t})),text:()=>passage(TODAY),done:{get:()=>myDone(TODAY),set:on=>setDone(TODAY,on)},pray:PRAY,can:n=>isP()||me.jo===n,
+  joFeed:(j,cb)=>{let a={},b={};const f=()=>cb([...list(a,'pub').filter(p=>+p.jo===j),...list(b,String(j))].sort((x,y)=>(y.at||9e15)-(x.at||9e15)).slice(0,12).map(p=>({n:p.n||'익명',t:p.t,k:p.k,at:p.at})));const o1=db.on('b/pub/posts',{child:'jo',eq:String(j),last:30},v=>{a=v||{};f()}),o2=isP()||me.jo===j?db.on(`b/${j}/posts`,{last:30},v=>{b=v||{};f()}):()=>{};return()=>{o1();o2()}},
+  heart:to=>db.set(`heart/${dk(TODAY)}/${to}/${uid}`,true).catch(()=>{}),hearts:cb=>db.on(`heart/${dk(TODAY)}/${uid}`,{},v=>cb(Object.keys(v||{}).length)),
+  room:Promise.resolve(room()),rate:db.kind==='firebase'?180:90,toast,save:a=>{S.av=a;save()},go:h=>{location.hash=h}});
   if(g!==WG){x.stop();return}WM=x;window.__world=x;$('wload').className='off';$('wcv').focus({preventScroll:true})}catch(e){console.warn(e);if(g!==WG)return;$('wlT').textContent='초원을 열지 못했어요';$('wlP').textContent='인터넷 연결을 확인하고 다시 들어와 주세요. 오래된 기기나 브라우저에서는 3D 화면이 열리지 않을 수 있어요.'}}
 function leave(){WG++;if(WM){S.wp=WM.stop();WM=null;save()}document.body.classList.remove('inw');$('world').hidden=true}
 // 메타버스에서 함께 있는 사람: w/{uid}에 내 자리를 올리고, 창을 닫으면 서버가 지운다.
 function room(){const P=`w/${uid}`;let last=null,hb=0;
- return{presence:async({w})=>{clearInterval(hb);if(!w){last=null;await db.gone(P);return}last={...w,j:String(me.jo),n:me.name,r:role(),ts:db.TS};for(const k of['s','e','t'])if(last[k]==null)delete last[k];await db.live(P,last);hb=setInterval(()=>last&&db.live(P,last).catch(()=>{}),25000)},
+ return{presence:async({w})=>{clearInterval(hb);if(!w){last=null;await db.gone(P);return}last={...w,j:String(me.jo),n:me.name,r:role(),ts:db.TS};for(const k of['s','e','t','h','v'])if(last[k]==null||last[k]===0&&k==='h')delete last[k];await db.live(P,last);hb=setInterval(()=>last&&db.live(P,last).catch(()=>{}),25000)},
   onPeers(cb,closed){const off=db.on('w',{},v=>{const now=Date.now();cb({peers:Object.entries(v||{}).filter(([k,w])=>k!==uid&&w&&w.n&&(!w.ts||Math.abs(now-w.ts)<6e5)).map(([k,w])=>({peer:k,kind:'viewer',presence:{w:{...w,j:+w.j}}}))})},()=>closed?.());return()=>{off();clearInterval(hb)}}}}
 $('wlX').onclick=()=>location.hash='today';
 addEventListener('hashchange',()=>{const was=J;route();if($('world').hidden&&!J||J!==was)scrollTo(0,0)});
@@ -230,17 +254,29 @@ $('u-no').onclick=()=>$('updlg').close();
 
 // 함께하기(로그인): 이름과 조만 받는다. 이 기기에서는 계속 유지된다.
 $('m-jo').innerHTML=JOS.map(j=>`<option value="${j}">${j}조</option>`).join('');
-function login(t){const A=!!D.admin[uid];$('dlgT').textContent=t||(me.in?'내 정보':'함께하기');$('m-ok').textContent=me.in?'저장':'시작하기';$('m-name').value=me.name;$('m-jo').value=me.jo||1;$('m-jo').closest('label').hidden=A;$('m-codeL').hidden=A||me.in||!D.cfg.code;$('m-code').value=S.code||'';$('m-msg').textContent='';
- $('m-g').hidden=A;$('out').hidden=!(db?.google);$('m-adm').hidden=!A||!me.in;if(!$('dlg').open)$('dlg').showModal()}
-$('meBtn').onclick=()=>{after=null;login()};$('m-no').onclick=()=>{after=null;$('dlg').close()};
+// 함께하기: Google로 들어온 뒤 이름과 조를 정한다. Google이 막힌 곳에서는 이 기기에서만 쓰는 방법도 둔다.
+const inApp=/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|DaumApps|everytimeApp/i.test(navigator.userAgent);
+let anonPick=false;
+function login(t){const A=!!D.admin[uid],form=!!uid||anonPick;$('m-start').hidden=form;$('meForm').hidden=!form;$('m-kakao').hidden=!inApp;$('m-gmsg').textContent='';
+ $('dlgT').textContent=t||(me.in?'내 정보':uid?'이름과 조를 알려 주세요':'함께하기');$('m-ok').textContent=me.in?'저장':'시작하기';$('m-name').value=me.name||(db?.name||'').slice(0,12);$('m-jo').value=me.jo||1;$('m-jo').closest('label').hidden=A;$('m-codeL').hidden=A||me.in||!D.cfg.code;$('m-code').value=S.code||'';$('m-msg').textContent='';
+ $('m-hint').hidden=me.in;$('m-hint').textContent=A?'강도사님으로 들어오셨어요. 청년들에게 보일 이름을 적어 주세요.':'이름과 통독반을 알려 주세요. 조원들에게 이 이름으로 보여요.';$('m-acct').textContent=db?.google?(db.email?`${db.email} 계정으로 들어와 있어요.`:'Google 계정으로 들어와 있어요.'):uid?'이 기기에서만 쓰는 방식이에요. Google 계정을 이어 두면 다른 기기에서도 이어져요.':'';
+ $('out').hidden=!(db?.google);$('m-link').hidden=!uid||!!db?.google;$('m-adm').hidden=!A||!me.in;if(!$('dlg').open)$('dlg').showModal()}
+$('meBtn').onclick=()=>{after=null;anonPick=false;login()};$('m-no').onclick=$('m-no0').onclick=()=>{after=null;$('dlg').close()};
+$('m-anon').onclick=()=>{anonPick=true;login('이름과 조를 알려 주세요')};
+async function google(){const b=$('m-g'),l=$('m-link');b.disabled=l.disabled=true;$('m-gmsg').textContent='Google 창을 여는 중이에요.';
+ try{const u=await db.googleIn();if(!u)return;
+  // 관리자 계정이면 보안 규칙이 이 쓰기를 받아 준다. 아니면 조용히 거절된다.
+  if(db.kind==='firebase'||!(await db.get('admin')))await db.set('admin/'+u,true).catch(()=>{});
+  await signedIn(u);const rec=await db.get('users/'+u).catch(()=>null);if(rec?.n){$('dlg').close();toast(`${rec.n}님, 반가워요!`);const f=after;after=null;if(f)setTimeout(f,300)}else login('이름과 조를 알려 주세요')}
+ catch(e){console.warn(e);$('m-gmsg').textContent=/popup-closed|cancelled/.test(e?.code||'')?'Google 창이 닫혔어요. 다시 눌러 주세요.':inApp?'이 앱 안에서는 Google 로그인이 막혀요. 다른 브라우저로 열어 주세요.':'Google 로그인을 하지 못했어요. 잠시 뒤 다시 해 주세요.'}
+ finally{b.disabled=l.disabled=false;if($('m-gmsg').textContent==='Google 창을 여는 중이에요.')$('m-gmsg').textContent=''}}
+$('m-g').onclick=google;$('m-link').onclick=google;
 $('meForm').onsubmit=async e=>{e.preventDefault();const A=!!D.admin[uid],n=$('m-name').value.trim();if(!n){$('m-name').reportValidity();return}if(!A&&/강도사|목사/.test(n)){$('m-msg').textContent='이 이름은 쓸 수 없어요.';return}
  const jo=A?'0':$('m-jo').value,code=$('m-code').value.trim(),btn=$('m-ok');btn.disabled=true;$('m-msg').textContent='';
  try{if(!uid)await db.anon();const u={n,j:jo,at:db.TS};const c=code||D.user?.c;if(c)u.c=c;if(D.cfg.code&&!A&&!c){$('m-msg').textContent='입장 코드를 넣어 주세요.';return}
-  await db.set('users/'+uid,u);S.code=c||'';save();const was=me.in;await signedIn(uid,{n,j:jo,c});$('dlg').close();if(!was)toast('반가워요! 이 기기에서는 계속 함께할 수 있어요.');const f=after;after=null;if(f)f()}
+  await db.set('users/'+uid,u);S.code=c||'';save();const was=me.in;await signedIn(uid,{n,j:jo,c});$('dlg').close();anonPick=false;if(!was)toast('반가워요! 이제 함께할 수 있어요.');const f=after;after=null;if(f)f()}
  catch(e){console.warn(e);$('m-msg').textContent=/PERMISSION|permission/i.test(String(e?.code||e?.message))?(D.cfg.code?'입장 코드가 맞지 않아요. 강도사님께 여쭤 보세요.':'등록하지 못했어요. 잠시 뒤 다시 해 주세요.'):'인터넷 연결을 확인하고 다시 해 주세요.'}finally{btn.disabled=false}};
-$('m-g').onclick=async()=>{if(!confirm('강도사님 전용 로그인이에요. Google 계정으로 로그인할까요?'))return;try{const u=await db.googleIn();if(!u)return;if(!(await db.get('admin/'+u))){try{await db.set('admin/'+u,true)}catch{}}const a=await db.get('admin/'+u).catch(()=>null);
-  if(!a){toast('이 Google 계정은 관리 권한이 없어요.');await db.out();return}await signedIn(u);$('dlg').close();if(!me.in)login('강도사님 이름을 적어 주세요');else toast('강도사님으로 로그인했어요.')}catch(e){console.warn(e);toast('Google 로그인을 하지 못했어요.')}};
-$('out').onclick=async()=>{await db.out();$('dlg').close();toast('로그아웃했어요.')};
+$('out').onclick=async()=>{if(!confirm('로그아웃할까요? 다시 Google로 들어오면 그대로 이어져요.'))return;await db.out();$('dlg').close();toast('로그아웃했어요.')};
 $('m-adm').onclick=()=>{$('dlg').close();adm()};$('admBtn').onclick=()=>adm();
 
 // 관리(강도사님): 통독 시작일, 입장 코드, 섬김이 지정
@@ -268,14 +304,15 @@ let RT=0;const redraw=(...w)=>{for(const x of w)RT|=x;if(!redraw.q)redraw.q=requ
 // 1: 오늘 화면 숫자, 2: 꽃, 4: 글, 8: 통독반 머리, 16: 사진, 32: 배경, 64: 로그인 상태
 function draw(r){if(r&64){meUI();route();return}const g=!$('v-groups').hidden;
  if(!g){if(r&1)doneUI();if(r&2){feelUI();field()}if(r&4)feed();if(r&32){const v=verseOf(S.day);$('verse').innerHTML=v?`${esc(v[0])} <span>${esc(v[1])}</span>`:'';paintBg()}}
- else{if(r&(1|2|4))plots();if(J){if(r&8){meetUI();banUI()}if(r&4&&!DAYSV)feed();if(r&16){if(DAYSV)days();if($('light').open)light(cur)}}}}
+ else{if(r&(1|2|4))plots();if(J){if(r&8){meetUI();banUI()}if(r&4&&!DAYSV&&!PRAYV)feed();if(r&(128|4)&&PRAYV)prayPane();if(r&16){if(DAYSV)days();if($('light').open)light(cur)}}}}
 function winSubs(){calcToday();const w=strip(),from=dk(Math.max(1,Math.min(w[0],TODAY-6))),to=dk(w.at(-1));
  sub('done','done',{from,to},v=>{D.done=v||{};redraw(1)});sub('feel','feel',{from,to},v=>{D.feel=v||{};redraw(2)});sub('dy','dy',{from,to},v=>{D.dy=v||{};redraw(32)})}
 // 지금 보는 화면에 필요한 글과 사진만 받는다
 function subView(){if(!me.in)return;const d=S.day||TODAY;sub('day','b/pub/posts',{child:'d',eq:d},v=>{D.day=v||{};redraw(4)});
  if(J){sub('jpub','b/pub/posts',{child:'jo',eq:String(J),last:150},v=>{D.jpub=v||{};redraw(4)});if(can(J))sub('jsc',`b/${J}/posts`,{last:150},v=>{D.jsc=v||{};redraw(4)});else{unsub('jsc');D.jsc={}}
-  if(DAYSV){sub('ph','ph/'+J,{last:150},v=>{D.ph={[J]:v||{}};redraw(16)});sub('pl','pl/'+J,{},v=>{D.pl={[J]:v||{}};redraw(16)})}else{unsub('ph');unsub('pl')}}
- else{unsub('jpub');unsub('jsc');D.jpub=D.jsc={}}
+  if(DAYSV){sub('ph','ph/'+J,{last:150},v=>{D.ph={[J]:v||{}};redraw(16)});sub('pl','pl/'+J,{},v=>{D.pl={[J]:v||{}};redraw(16)})}else{unsub('ph');unsub('pl')}
+  if(PRAYV&&can(J))sub('pray','pray/'+J,{last:100},v=>{D.prayV=v||{};redraw(128)});else{unsub('pray');D.prayV={}}}
+ else{unsub('jpub');unsub('jsc');unsub('pray');D.jpub=D.jsc={};D.prayV={}}
  if(isP()&&!$('v-groups').hidden&&!J){sub('allpub','b/pub/posts',{last:300},v=>{D.all.pub=v||{};redraw(4)});for(const j of JOS)sub('all'+j,`b/${j}/posts`,{last:100},v=>{D.all[j]=v||{};redraw(4)})}}
 function dataOn(){winSubs();sub('cover','cover',{},v=>{D.cover=v||{};redraw(8)});sub('meet','meet',{},v=>{D.meet=v||{};redraw(8)});sub('go','go',{},v=>{D.go=v||{};redraw(8)});sub('lead','lead',{},v=>{D.lead=v||{};redraw(4)});sub('mine','mine/'+uid,{},v=>{D.mine=v||{};redraw(4|16)});subView()}
 function dataOff(){for(const k of[...SUB.keys()])if(!['cfg','user','admin'].includes(k))unsub(k);Object.assign(D,{dy:{},done:{},feel:{},day:{},jpub:{},jsc:{},all:{},ph:{},pl:{},cover:{},meet:{},go:{},mine:{},lead:{}})}
