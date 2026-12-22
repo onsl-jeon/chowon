@@ -470,16 +470,16 @@ export async function start(host, api) {
     getChurch(); stand(); goal = null; inH = 10; cExit = k; for (const o of outdoor) o.visible = false; for (const a of [...flock, ...friends, jesus]) a.g.visible = false;
     seats.length = 0; seats.push(...RC.seats); solid.length = 0;
     const [x, z, a, yw] = RC.entry(k); me.x = x + (Math.random() - .5) * .6; me.z = z; me.a = a; me.y = floorY(me.x, me.z); yaw = yw; pit = .3; zoom = dist = 5.2; look.set(me.x, me.y + 1.4, me.z);
-    for (const a of peers.values()) a.g.visible = a.h === inH; tone(392, 294, .5, .05, 'sine'); api.toast(k === 'side' ? '초원교회 옆문 로비예요. 계단이나 엘리베이터로 2층에 올라갈 수 있어요.' : '초원교회 1층 거실이에요. 로비를 지나 계단으로 2층 예배실에 갈 수 있어요.'); lastSent = ''; open('');
+    for (const a of peers.values()) a.g.visible = a.h === inH; tone(392, 294, .5, .05, 'sine'); api.toast(k === 'side' ? '초원교회 옆문 로비예요. 계단이나 엘리베이터로 2층에 올라갈 수 있어요.' : '초원교회 1층 거실이에요. 로비를 지나 계단이나 엘리베이터로 2층 소망홀에 갈 수 있어요.'); lastSent = ''; open('');
   }
-  function churchDo(k) {
+  function churchDo(k, sp) {
     if (k === 'out' || k === 'side') { cExit = k; leaveHouse(); return }
     if (k === 'up' || k === 'down') { const [x, z, a, yw] = RC.entry(k); stand(); goal = null; me.x = x; me.z = z; me.a = a; me.y = floorY(x, z); yaw = yw; look.set(me.x, me.y + 1.4, me.z); tone(660, 880, .25, .05, 'sine'); tone(880, 660, .3, .05, 'sine', .35); api.toast(k === 'up' ? '엘리베이터를 타고 2층에 왔어요.' : '엘리베이터를 타고 1층에 왔어요.'); lastSent = ''; return }
     if (k === 'tea') { me.do('pet'); tone(880, 660, .3, .05); api.toast('따뜻한 차 한 잔을 받았어요. 곁에 있는 친구와 나눠 보세요.'); return }
     if (k === 'water') { me.do('pet'); tone(990, 760, .2, .04); api.toast('시원한 물 한 잔을 마셨어요.'); return }
     if (k === 'tree') { emote('wave'); api.toast('성탄 나무 앞에서 손을 흔들었어요. 메리 크리스마스!'); return }
     if (k === 'third') { api.toast('3층은 아직 준비 중이에요.'); return }
-    if (k === 'kneel') { me.a = -Math.PI / 2; emote('still'); return }
+    if (k === 'kneel') { me.a = sp?.a ?? 0; emote('still'); return }
     if (k === 'office') { emote('wave'); api.toast('교역자실에 인사를 드렸어요.') }
   }
   function enterHouse(n) {
@@ -686,11 +686,11 @@ export async function start(host, api) {
     const dd = (x, z) => Math.hypot(me.x - x, me.z - z), pe = [...peers.values()].filter(a => a.h === inH && dd(a.x, a.z) < 2).sort((p, q) => dd(p.x, p.z) - dd(q.x, q.z))[0];
     if (me.act === 'still' || me.act === 'loud') return endPray;
     if (inH === 10) {
-      const w2 = RC.zone(me.x, me.z), chapel = w2.includes('예배실'), quiet = chapel || w2.includes('기도실');
+      const w2 = RC.zone(me.x, me.z), quiet = /소망홀|사랑홀|기쁨홀|Tube [13]/.test(w2);
       if (me.sit) return quiet ? { t: '조용히 기도하기', f: () => emote('still') } : { t: '두 손 모아 기도하기', f: () => emote('pray') };
-      const sp = RC.near(me); if (sp) return { t: sp.t, f: () => churchDo(sp.k) };
+      const sp = RC.near(me); if (sp) return { t: sp.t, f: () => churchDo(sp.k, sp) };
       if (pe) return { t: `${pe.name}님에게 하트`, f: () => sendHeart(pe) };
-      if (seats.some(s => dd(s.x, s.z) < 1.1)) return { t: chapel ? '긴 의자에 앉기' : w2.includes('기도실') ? '방석에 앉기' : '의자에 앉기', f: () => emote('sit') };
+      const st = seats.filter(s => dd(s.x, s.z) < 1.1).sort((p, q) => dd(p.x, p.z) - dd(q.x, q.z))[0]; if (st) return { t: `${st.w || '의자'}에 앉기`, f: () => emote('sit') };
       return quiet ? { t: '조용히 기도하기', f: () => emote('still') } : null;
     }
     if (inH) {
